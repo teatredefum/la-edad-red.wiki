@@ -6,3 +6,19 @@ This work is a patch, panecastician job. But, with create net purpose, it is nee
 See netiquete for give attribution over this work:
 
 [[netiquete - give author attribution]]
+
+# References
+
+Book wide
+-------------
+- [[References:book-wide/git]]
+- [[References:book-wide/mediawiki]]
+
+Chapter one
+-------------
+[[References:chapter-one/git]]
+
+
+Chapter two
+-------------
+[[References:chapter-two/git]]
