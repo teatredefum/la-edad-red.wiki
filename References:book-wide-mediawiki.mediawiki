@@ -1,0 +1,99 @@
+MetaWiki markup description
+
+The following text was at m:Wikitext Metasyntax and needs to be merged with the description above.
+Document element declaration
+
+AnyText = InlineText | BlockText ;
+InlineText = Line | InlineTextNormal | InlineTextExtra | EitherText ;
+InlineTextNormal = Line | Bold | Italic | BoldItalic ;
+InlineTextExtra = Line | InternalLink | ExternalLink | InlineHTML ;
+BlockText = Text | Image | Media | Table | Heading | Separator | Gallery | List | BlockHTML | EitherText ;
+EitherText = Extension | Template | NoWiki | Parameter | Comment ;
+
+Basic Markup
+
+Define markups
+Either
+
+Template = "{{" [ "msg:" | "msgnw:" ] PageName { "|" [ ParameterName "=" AnyText | AnyText ] } "}}" ;
+Extension = "<" ? extension ? ">" AnyText "</" ? extension ? ">" ;
+NoWiki = "<nowiki />" | "<nowiki>" ( InlineText | BlockText ) "</nowiki>" ;
+Parameter = "{{{" ParameterName { Parameter } [ "|" { AnyText | Parameter } ] "}}}" ;
+Comment = "<!--" InlineText "-->" | "<!--" BlockText "//-->" ;
+
+ParameterName = ? uppercase, lowercase, numbers, no spaces, some special chars ? ;
+
+Parser outline
+
+Another way to check whether we've covered everything in the grammar is to look at the steps the parser actually goes through:
+
+The preprocessor does
+
+    Strip (hooks before/after)
+    Remove HTML-like comments
+    Replace variables
+        Subst
+        MSG, MSGNW, RAW
+        Parser functions
+        Templates
+
+The parser does
+
+    Strip (hooks before, after)
+        treats nowiki, pre, math and possibly other with "userfunc tag hooks" hiero)
+        Removes HTML-like comments
+            HTML comments are removed. (this text by HappyDog)
+            Any tags that are not allowed by the software (e.g. <script> tags) are replaced by HTML entitities, so they display as literals and are not treated as HTML by the browser.
+            Any badly formed tags (e.g. nested tags that shouldn't be nested, <tr> tags outside a <table> tag, etc.) are also replaced by HTML entitities so they are not treated as HTML.
+            Any attributes that are not allowed by the software (e.g. onMouseOver) are removed from otherwise valid tags.
+            A small amount of minor source formatting is applied (basically, the removal of unnecessary whitespace).
+            A closing tag is added at the end for all tags that are not closed properly. Note that some tags (e.g. <br>) don't need to be closed.
+    Internal parse
+        Noinclude/onlyinclude/includeonly sections
+        Remove HTML tags
+        Replace variables
+            Hooks: Internalparsebeforelinks
+        Tables
+        Magic words
+            Strip TOC (__NOTOC__, __TOC__)
+            Strip no gallery (__NOGALLERY__)
+        do headings
+        Do dynamic dates
+        Do quotes ('' and ''')
+        Replace internal links
+            Process images (do the caption recursively as it might contain links, or even other images...)
+            Process categories
+        Replace external links
+        Re-replace masked internal links
+        Do magic links (ISBN, RFC...)
+        Format headings (__NEWSECTIONLINK__, __FORCETOC__...)
+    Unstrip general
+    Fix tags (french spaces, guillemet)
+    Blocks (lists etc)
+    Replace link holders
+    Language converter:
+        Normal text converted on a word by word basis(?) if autoconvert is enabled
+        Text in -{code1:text1;code2:text2;...}- blocks converted manually
+        Text in -{...}- not converted at all.
+    Unstrip no wiki
+    Extra tags and params
+    User funcs?
+    Un strip general
+    Normalise char references
+    Tidy + hook
+
+The save parser does
+
+    Convert newlines
+    Strips
+    Pass 2
+        Substs
+        Strip again? gallery something.
+        Signatures
+        Pipe tricks
+        Trim trailing whitespace
+    Unstrips
+
+Categories:
+
+    Pages kept for historical interestParserMediaWiki developmentWikitext
